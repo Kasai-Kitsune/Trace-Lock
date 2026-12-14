@@ -7,9 +7,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Trace Lock</title>
+  <meta name="theme-color" content="#05080f">
   <link rel="icon" href="assets/icon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <style>
+    :root {
+      --void: #05080f;
+      --line: rgba(142, 170, 255, 0.16);
+      --amber: #ff9f1c;
+      --amber-hi: #ffc45c;
+      --text: #eaf0ff;
+      --muted: rgba(203, 216, 255, 0.62);
+    }
+
     * {
       margin: 0;
       padding: 0;
@@ -22,7 +32,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #111;
+      background: var(--void);
       position: fixed;
       touch-action: none;
       overscroll-behavior: none;
@@ -35,10 +45,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1.2rem;
-      background: #111;
-      color: #eee;
-      font-family: system-ui, -apple-system, sans-serif;
+      gap: 1.4rem;
+      padding:
+        max(1.6rem, env(safe-area-inset-top))
+        max(1.6rem, env(safe-area-inset-right))
+        max(1.6rem, env(safe-area-inset-bottom))
+        max(1.6rem, env(safe-area-inset-left));
+      /* Same blue-to-amber studio glow as the launcher page. */
+      background:
+        radial-gradient(78% 52% at 8% -10%, rgba(61, 108, 255, 0.42), transparent 62%),
+        radial-gradient(66% 48% at 104% 106%, rgba(255, 143, 28, 0.26), transparent 64%),
+        radial-gradient(130% 110% at 50% 45%, #0b1430 0%, #05080f 72%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
       z-index: 10;
     }
 
@@ -47,17 +67,35 @@
     }
 
     #uploader label {
-      background: #2a2a2a;
-      border: 1px solid #444;
-      padding: 0.9rem 1.6rem;
-      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3.15rem;
+      padding: 0.85rem 2.2rem;
+      border-radius: 0.85rem;
+      background: linear-gradient(180deg, #ffc44f, #ff9a15);
+      color: #2a1405;
       cursor: pointer;
       font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
       user-select: none;
+      box-shadow:
+        0 14px 34px -14px rgba(255, 150, 25, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.55) inset;
+      transition: transform 0.12s ease, filter 0.2s ease;
     }
 
+    #uploader label:hover { filter: brightness(1.05); }
+
     #uploader label:active {
-      background: #333;
+      transform: scale(0.985);
+      filter: brightness(0.96);
+    }
+
+    #uploader label:focus-visible {
+      outline: 2px solid var(--amber-hi);
+      outline-offset: 3px;
     }
 
     #file-input {
@@ -66,18 +104,18 @@
 
     #hint {
       font-size: 0.85rem;
-      color: #888;
+      color: var(--muted);
       text-align: center;
-      max-width: 280px;
-      line-height: 1.4;
+      max-width: 19rem;
+      line-height: 1.5;
     }
 
     #error {
       font-size: 0.85rem;
-      color: #ff9f8f;
+      color: #ffb0a0;
       text-align: center;
-      max-width: 280px;
-      line-height: 1.4;
+      max-width: 19rem;
+      line-height: 1.5;
     }
 
     #error[hidden] { display: none; }
@@ -133,22 +171,26 @@
     .hold button {
       position: relative;
       display: block;
-      background: rgba(30, 30, 30, 0.75);
-      color: #ddd;
-      border: none;
-      border-radius: 10px;
-      padding: 0.6rem 1rem;
+      background: rgba(9, 15, 34, 0.72);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 0.7rem;
+      padding: 0.62rem 1.05rem;
       font-size: 0.8rem;
+      font-weight: 600;
       font-family: system-ui, sans-serif;
       cursor: pointer;
-      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+      backdrop-filter: blur(10px) saturate(130%);
+      box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.9);
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
+      transition: background 0.2s ease;
     }
 
     .hold.holding button {
-      background: rgba(50, 50, 50, 0.9);
+      background: rgba(22, 36, 74, 0.92);
     }
 
     /* Ring wrapped around the button: dim track plus a progress arc */
@@ -166,18 +208,33 @@
     }
 
     .ring .track {
-      stroke: #4a6a9c;
+      stroke: rgba(150, 180, 255, 0.28);
     }
 
     .ring .progress {
-      stroke: #ffa726;
+      stroke: var(--amber);
       stroke-linecap: round;
       stroke-dasharray: 100;
       stroke-dashoffset: 100;
     }
 
     .hold.done .ring .progress {
-      stroke: #43c463;
+      stroke: var(--amber-hi);
+      filter: drop-shadow(0 0 6px rgba(255, 196, 92, 0.85));
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      .hold button {
+        background: #0b1530;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-contrast: more) {
+      .hold button { background: #070d1c; border-color: rgba(200, 215, 255, 0.55); }
+      #hint { color: #dfe6ff; }
+      .ring .track { stroke: rgba(200, 215, 255, 0.5); }
     }
   </style>
 </head>
