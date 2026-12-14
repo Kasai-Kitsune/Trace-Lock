@@ -7,6 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Trace Lock</title>
+  <link rel="icon" href="assets/icon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
   <style>
     * {
       margin: 0;
@@ -69,6 +71,16 @@
       max-width: 280px;
       line-height: 1.4;
     }
+
+    #error {
+      font-size: 0.85rem;
+      color: #ff9f8f;
+      text-align: center;
+      max-width: 280px;
+      line-height: 1.4;
+    }
+
+    #error[hidden] { display: none; }
 
     #viewer {
       position: fixed;
@@ -174,6 +186,7 @@
     <label for="file-input">Choose Photo</label>
     <input type="file" id="file-input" accept="image/*">
     <p id="hint">Image will fill the screen while keeping its proportions. Screen is locked against scroll and zoom, and stays awake for tracing.</p>
+    <p id="error" role="alert" hidden>That file is not an image this browser can show. Try a JPG or PNG.</p>
   </div>
 
   <div id="viewer">
@@ -205,6 +218,9 @@
     const unlockWrap = document.getElementById('unlock-wrap');
     const unlockBtn = document.getElementById('unlock');
     const fsBtn     = document.getElementById('fullscreen');
+    const errorMsg  = document.getElementById('error');
+
+    let objectUrl = null;
 
     const HOLD_MS = 3000;
 
@@ -366,8 +382,16 @@
     }
 
     function unlock() {
-      preview.src = '';
+      // Detach the handlers first, so clearing the source cannot fire onerror.
+      preview.onload = null;
+      preview.onerror = null;
+      preview.removeAttribute('src');
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+      }
       fileInput.value = '';
+      errorMsg.hidden = true;
       viewer.classList.remove('active');
       showControls(false);
       uploader.classList.remove('hidden');
@@ -382,9 +406,13 @@
       const file = fileInput.files[0];
       if (!file) return;
 
-      const url = URL.createObjectURL(file);
-      preview.src = url;
+      errorMsg.hidden = true;
 
+      // Release the previous photo, or the tab holds it in memory forever.
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+
+      // Handlers go on before src: a cached image can fire onload at once.
       preview.onload = () => {
         uploader.classList.add('hidden');
         viewer.classList.add('active');
@@ -396,6 +424,16 @@
           screen.orientation.lock(screen.orientation.type).catch(() => {});
         }
       };
+
+      preview.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+        preview.removeAttribute('src');
+        fileInput.value = '';
+        errorMsg.hidden = false;
+      };
+
+      preview.src = objectUrl;
     });
   </script>
 </body>

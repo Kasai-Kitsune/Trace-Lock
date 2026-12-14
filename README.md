@@ -12,8 +12,8 @@ A single-file web tool that locks a reference photo to your screen so you can tr
 
 ## Usage
 
-1. Open `Trace Lock.html` in a mobile or desktop browser.
-2. Tap **Choose Photo** and pick an image.
+1. Open `index.html` (the launcher) and press **Choose Photo**, or open `Trace Lock.html` directly.
+2. Pick an image.
 3. Trace on top of the screen (for example with a transparent overlay or paper).
 4. Hold **Fullscreen** (top right) for 3 seconds to toggle fullscreen.
 5. Hold **Change / Unlock** (bottom right) for 3 seconds to return to the picker.
@@ -26,4 +26,4 @@ A single-file web tool that locks a reference photo to your screen so you can tr
 
 ## Tech
 
-Plain HTML, CSS, and JavaScript. No dependencies or build step.
+Plain HTML, CSS, and JavaScript. No dependencies or build step. `index.html` is the launcher; `assets/` holds the logo.
